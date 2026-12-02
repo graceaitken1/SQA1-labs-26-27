@@ -42,11 +42,15 @@ def book(event_id):
 @login_required
 def mine():
     q = request.args.get("q", "")
-    sql = (
+    sql = text(
         "SELECT booking.id FROM booking JOIN event ON event.id = booking.event_id "
-        f"WHERE booking.user_id = {g.user.id} AND event.title LIKE '%{q}%'"
+        "WHERE booking.user_id = :user_id AND event.title LIKE :search"
     )
-    ids = [row[0] for row in db.session.execute(text(sql))]
+    ids = [
+        row[0] for row in db.session.execute(
+            sql, {"user_id": g.user.id, "search": f"%{q}%"}
+        )
+    ]
     bookings = Booking.query.filter(Booking.id.in_(ids)).all()
     return render_template("my_bookings.html", bookings=bookings, q=q)
 
